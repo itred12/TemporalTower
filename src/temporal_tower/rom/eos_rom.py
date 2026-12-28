@@ -14,8 +14,8 @@ from skytemple_files.common.impl_cfg import ImplementationType, change_implement
 from dataclasses import dataclass
 from abc import ABC, abstractmethod
 
-from .game_enums import LiteralPMD2Languages
-from ..utils.functions import print_fatal_error
+from .game_enums import LiteralPMD2Languages, LiteralPMD2Binaries
+from ..utils.functions import print_fatal_error, to_byte_notation
 
 # Some de/serializers in skytemple-files have RUST implementations that we'd like to use when possible, for the sake of speed
 change_implementation_type(ImplementationType.NATIVE)
@@ -55,11 +55,6 @@ class EoSROMView(NintendoDSRom):
     
     ppmdu_config: Pmd2Data
     
-    overlays: PMD2Overlays
-    '''
-    A view of the ROM's ARM9 code overlays.
-    '''
-    
     
     rom_config: EoSRomViewConfig
     
@@ -87,7 +82,7 @@ class EoSROMView(NintendoDSRom):
         self.forbid_overwrite = forbid_overwrite
         self.ppmdu_config = get_ppmdu_config_for_rom(self)
         self.rom_config = config
-        self.overlays = PMD2Overlays(self)
+        self.overlays = PMD2DataBinaries(self)
 
         self.__internal__prepare_providers__()
         
@@ -102,6 +97,32 @@ class EoSROMView(NintendoDSRom):
         self.loadArm9Overlays()
     
     
+    def __internal__get_binary(self, binary: LiteralPMD2Binaries) -> bytes:
+        if binary == LiteralPMD2Binaries.ARM9:
+            return self.arm9
+        else:
+            return self.files[binary.value]
+    
+    
+    def __internal__set_binary(self, binary: LiteralPMD2Binaries, data: bytes | bytearray) -> bytes:
+        
+        original_binary = self.__internal__get_binary(binary)
+        if not len(original_binary) == len(data):
+            
+            error_message = f"Attempted to modify binary \"{binary.name}\" such that its size would change from {to_byte_notation(len(original_binary), -1)} to {to_byte_notation(len(data)), -1}, "
+            difference = len(data) - len(original_binary)
+            if difference > 0:
+                error_message += f"amounting to a gain of {to_byte_notation(abs(difference), -1)}!"
+            else:
+                error_message += f"resulting to a loss of {to_byte_notation(abs(difference), -1)}!"
+            
+            raise ValueError(error_message)
+        
+        if binary == LiteralPMD2Binaries.ARM9:
+            self.arm9 = data if type(data) == bytes else bytes(data)
+        else:
+            self.files[binary.value] = data if type(data) == bytes else bytes(data)
+
         
             
     #! -- -- -- -- -- --
@@ -129,4 +150,4 @@ class EoSROMView(NintendoDSRom):
 
 from .game_data.string.provider import TTStringsProvider
 from .game_data.symbol.provider import TTSymbolsProvider
-from .overlay import PMD2Overlays
+from .overlay import PMD2DataBinaries

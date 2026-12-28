@@ -43,7 +43,7 @@ def print_debug(contents: str):
     
  
  
-def to_byte_notation(bytes_amt: int) -> str:
+def to_byte_notation(bytes_amt: int, precision: int = 3) -> str:
     '''
     Takes the given amount of bytes and formats it in byte notation, splitting it down at every three orders of magnitude and printing the result next to its unit.
     I.e.:
@@ -55,20 +55,28 @@ def to_byte_notation(bytes_amt: int) -> str:
         >>> to_byte_notation(23321234)
         # 23.321 MB
     ```
+    
+    `precision` can be specified to control exactly how many decimal places will be shown. Defaults to 3. Can be set to any negative value to prevent the value from being truncated at all.
     '''
     
-    
-    if bytes_amt > 1000000000:
-        gb = float(bytes_amt) / 1000000000
-        return f"{gb:.3f} GB"
-    elif bytes_amt > 1000000:
-        mb = float(bytes_amt) / 1000000
-        return f"{mb:.3f} MB"
-    elif bytes_amt > 1000:
-        kb = float(bytes_amt) / 1000
-        return f"{kb:.3f} kB"
+    # If precision is positive, use it for fixed-point. If its negative (typically passed as -1) display the whole value
+    precision_string = ""
+    if precision > 0:
+        precision_string = "{:,.%sf}" % precision
     else:
-        return f"{bytes_amt} B"
+        precision_string = "{:,}"
+    
+    if bytes_amt >= 1000000000:
+        gb = float(bytes_amt) / 1000000000
+        return f"{precision_string.format(gb)} GB"
+    elif bytes_amt >= 1000000:
+        mb = float(bytes_amt) / 1000000
+        return f"{precision_string.format(mb)} MB"
+    elif bytes_amt >= 1000:
+        kb = float(bytes_amt) / 1000
+        return f"{precision_string.format(kb)} kB"
+    else:
+        return f"{bytes_amt} bytes"
     
 
 def truncate_str(n: str, size_in_bytes: int) -> str:

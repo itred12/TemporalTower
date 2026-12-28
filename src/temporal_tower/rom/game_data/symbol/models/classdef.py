@@ -4,12 +4,16 @@ from typing import Any, TypeVar, Generic, Container
 from inspect import get_annotations
 
 from abc import ABC, abstractmethod
+from pmdsky_debug_py.protocol import AllSymbolsProtocol
 
 from ..provider import TTSymbolsProvider
 from ...classdef import AbstractPMD2DataModel
 from ....game_enums import LiteralPMD2Binaries
-from ....serialization import AutoSerializableStaticSized, SupportsAutoSerializeStaticSized, Uint32_t, RangedInteger, Pair
+from ....serialization.datatypes.integer import Uint32_t, RangedInteger
+from ....serialization.datatypes.misc import SerializableStructClass
+from ....serialization.classdef import AutoSerializable
 from .....utils.functions import is_in_range, clamp, print_warning
+from .....utils.classes import Pair
 
 
 class BinarySymbolModel(AbstractPMD2DataModel[TTSymbolsProvider]):
@@ -97,10 +101,21 @@ class BinarySymbolModel(AbstractPMD2DataModel[TTSymbolsProvider]):
         
 
 
-A = TypeVar("A", bound=AutoSerializableStaticSized | SupportsAutoSerializeStaticSized)
-class ArbitarySymbol(AutoSerializableStaticSized, ABC, Generic[A]):
+A = TypeVar("A", bound=AutoSerializable)
+class ArbitarySymbol(SerializableStructClass, ABC, Generic[A]):
+
+    TARGET_BINARY: LiteralPMD2Binaries
     
-    parent_provider: TTSymbolsProvider
+    def __init__(self, parent: TTSymbolsProvider) -> None:
+        self.parent_provider = parent
+        self.__internal__changed_from_initial__ = False
+    
+    
+    def __get__(self, instance: TTSymbolsProvider, owner):
+        address = self.get_address_from_rom_symlist(instance.__internal__symbols_list__)
+        
+        
+    
     __internal__changed_from_initial__: bool
     
     @property
@@ -108,29 +123,27 @@ class ArbitarySymbol(AutoSerializableStaticSized, ABC, Generic[A]):
         return self.__internal__changed_from_initial__
     
     
-    
-    
-    @property
     @abstractmethod
-    def value(self) -> A | Container[A]: 
+    def read_symbol_from_address(self, address: int) -> A:
         '''
-        The value of this symbol. Return just the value object itself, or some container holding it (i.e., range symbols use a pair of two of the same kind of value)
+
         '''
         ...
         
    
-    @property
+    
     @abstractmethod
-    def __address__(self) -> int: 
+    def get_address_from_rom_symlist(self, symbol_list: AllSymbolsProtocol) -> int: 
         '''
-        The address of this symbol within its overlay.
+        Picks out the address of this symbol from the passed symbols list.
+        
+        This must be done this way since the symbol list is dynamic depending on the ROM version.
         '''
         ...
         
-    
-    def __init__(self, parent: TTSymbolsProvider) -> None:
-        self.parent_provider = parent
-        self.__internal__changed_from_initial__ = False
+        
+        
+     
 
     @classmethod
     @abstractmethod

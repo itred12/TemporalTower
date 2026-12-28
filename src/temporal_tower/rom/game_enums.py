@@ -649,6 +649,15 @@ class LiteralPMD2Binaries(Enum):
     An enum that allows for literal reference to the IDs of the various arm9 overlays (and the arm9 themselves), 
     as well as a description on each one for convenience (so I don't keep forgetting which is which)
     '''
+    ARM9 = -1
+    '''
+    From pmdsky-debug:
+    >  "The main ARM9 binary.
+    
+    > This is the main binary that gets loaded when the game is launched, and contains the core code that runs the game, low level facilities such as memory allocation, compression, other external dependencies (such as linked libraries), and the functions and tables necessary to load overlays and dispatch execution to them.
+    
+    > Speaking generally, this is the program run by the Nintendo DS's main ARM946E-S CPU, which handles all gameplay mechanisms and graphics rendering."
+    '''
     OVERLAY_00 = 0
     '''
     From pmdsky-debug:

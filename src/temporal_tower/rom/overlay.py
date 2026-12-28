@@ -16,16 +16,16 @@ class MutableOverlayDescriptor:
     def __init__(self, overlay_id: int) -> None:
         self.overlay_id = overlay_id
 
-    def __get__(self, instance: PMD2Overlays, owner):
+    def __get__(self, instance: PMD2DataBinaries, owner):
         return bytearray(instance.parent_rom.files[self.overlay_id])
 
-    def __set__(self, instance: PMD2Overlays, value: bytearray):
+    def __set__(self, instance: PMD2DataBinaries, value: bytearray):
         immutable_overlay = bytes(value)
         instance.parent_rom.files[self.overlay_id] = immutable_overlay
 
 
 
-class PMD2Overlays:
+class PMD2DataBinaries:
     
     
     parent_rom: EoSROMView
@@ -35,36 +35,9 @@ class PMD2Overlays:
         self.opened_overlays = {}
         
     
-    @deprecated("Unused, switched to a different paradigm.")
-    def __internal__open_overlay__(self, overlay_id: int) -> bytearray:
-        '''
-        Makes a mutable bytearray from one of the ROM's overlays. 
-        
-        Will cache the doled-out bytearray such that any subsequent call to this function will return it instead of making a new, separate copy.
-        '''
-        if not overlay_id in self.opened_overlays:
-            self.opened_overlays[overlay_id] = bytearray(self.parent_rom.files[overlay_id])
     
-        return self.opened_overlays[overlay_id]
-        
-
-    @deprecated("Unused, switched to a different paradigm")
-    def __internal__save_overlay__(self, overlay_id: int):
-        
-        '''
-        Saves the given overlay id back into the ROM. Any further modification to it won't be saved, and it must be re-opened.
-        '''
-        if self.opened_overlays[overlay_id]:
-            self.parent_rom.files[overlay_id] = bytes(self.opened_overlays[overlay_id])
-        else:
-            print_warning(f"Tried to save an overlay that wasn't currently opened! ID: ( {overlay_id} )")
-        
     
-    @deprecated("Unused, switched to a different paradigm")    
-    def __internal__save_all_currently_opened_overlays__(self): 
-        for id, mutable_overlay in self.opened_overlays.items():
-            self.parent_rom.files[id] = bytes(mutable_overlay)
-        
+    
     
     OVERLAY_00 = MutableOverlayDescriptor(0)
     '''
