@@ -1,0 +1,17 @@
+Metadata-Version: 2.5
+Name: temporal_tower
+Version: 0.0.1
+Summary: A python library for easily making python-based patches for Pokémon Mystery Dungeon: Explorers of Sky, under a build-like philosophy for patching.
+Project-URL: Homepage, https://github.com/itred12/Temporal-Tower
+Project-URL: Issues, https://github.com/itred12/Temporal-Tower/issues
+Author: itred12
+License-File: LICENSE
+Classifier: Operating System :: OS Independent
+Classifier: Programming Language :: Python :: 3
+Requires-Python: >=3.13
+Description-Content-Type: text/markdown
+
+### Temporal Tower
+
+---
+

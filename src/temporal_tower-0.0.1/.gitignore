@@ -1,0 +1,6 @@
+build/*
+# Under NO circumstances do we want to accidentally commit one of these
+*.nds
+.DS_Store
+*.pyc
+*.skytemple

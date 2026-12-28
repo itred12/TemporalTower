@@ -1,0 +1,7 @@
+setuptools
+pip<24
+wheel<0.45
+skytemple-files
+ndspy
+pyyaml
+colorama

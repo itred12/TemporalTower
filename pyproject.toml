@@ -1,0 +1,30 @@
+[project]
+name = "temporal_tower"
+version = "0.0.1"
+authors = [
+    { name = "itred12" }
+]
+description = "A python library for easily making python-based patches for Pokémon Mystery Dungeon: Explorers of Sky, under a build-like philosophy for patching."
+readme = "README.md"
+requires-python = ">=3.13"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Operating System :: OS Independent"
+]
+license-files = ["LICENSE"]
+
+[project.urls]
+Homepage = "https://github.com/itred12/Temporal-Tower"
+Issues = "https://github.com/itred12/Temporal-Tower/issues"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+include = [
+    "src/*.py"
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/temporal_tower"]
