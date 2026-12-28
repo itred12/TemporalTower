@@ -12,6 +12,16 @@ classifiers = [
     "Operating System :: OS Independent"
 ]
 license-files = ["LICENSE"]
+dependencies = [
+    "setuptools",
+    "pip",
+    "wheel",
+    "skytemple-files",
+    "ndspy",
+    "pyyaml",
+    "colorama"
+]
+
 
 [project.urls]
 Homepage = "https://github.com/itred12/Temporal-Tower"
